@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FinanzaIA - Tu dinero inteligente</title>
+    
+    <!-- Etiquetas PWA para móviles -->
+    <meta name="theme-color" content="#1e293b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FinanzaIA">
+    <link rel="manifest" href="manifest.json">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Configuración de Tailwind para soportar Modo Oscuro
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: {} }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Librería para Gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+        }
+        .dark .glass-card {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: rgba(51, 65, 85, 0.5);
+        }
+
+        .nav-item-active {
+            color: #818cf8 !important;
+            background-color: #1e293b !important;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+        }
+        
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+
+        .form-input:focus {
+            border-color: #6366f1;
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+        .dark .form-input:focus {
+            background-color: #1e293b;
+            border-color: #818cf8;
+            box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-slate-900 min-h-screen text-gray-900 dark:text-gray-100 overflow-x-hidden">
+
+    <!-- ========================================== -->
+    <!-- LANDING PAGE (PÁGINA DE ATERRIZAJE) -->
+    <!-- ========================================== -->
+    <div id="landingPage" class="min-h-screen bg-slate-900 text-white flex flex-col fade-in relative overflow-hidden">
+        <!-- Decoración de fondo -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[600px] bg-indigo-500/20 blur-[120px] rounded-full pointer-events-none"></div>
+        
+        <!-- Navegación Landing -->
+        <nav class="container mx-auto px-6 py-6 flex justify-between items-center relative z-10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i class="fas fa-brain text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">FinanzaIA</h1>
+            </div>
+            <button onclick="document.getElementById('authModal').classList.remove('hidden')" class="text-indigo-300 font-bold hover:text-white transition">Iniciar Sesión</button>
+        </nav>
+
+        <!-- Hero Section -->
+        <main class="flex-1 flex flex-col items-center justify-center text-center px-6 py-16 md:py-24 relative z-10">
+            <span class="px-4 py-1.5 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-widest mb-8 border border-indigo-500/30">
+                App Instalable & Modo Oscuro ⚡
+            </span>
+            <h2 class="text-5xl md:text-7xl font-extrabold mb-6 max-w-4xl leading-tight tracking-tight">
+                Tu dinero, <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">bajo control inteligente.</span>
+            </h2>
+            <p class="text-lg md:text-xl text-gray-400 mb-12 max-w-2xl font-medium leading-relaxed">
+                FinanzaIA aprende de tus hábitos, categoriza tus gastos y te da consejos personalizados con inteligencia artificial para que ahorres más cada mes.
+            </p>
+            
+            <button onclick="document.getElementById('authModal').classList.remove('hidden')" class="btn-primary text-white px-10 py-5 rounded-2xl font-extrabold text-lg transition-all flex items-center gap-3 transform hover:scale-105 active:scale-95 shadow-indigo-500/30">
+                Comenzar Gratis Ahora <i class="fas fa-arrow-right"></i>
+            </button>
+
+            <!-- Características -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-24 max-w-6xl w-full text-left">
+                <div class="bg-slate-800/50 p-8 rounded-3xl border border-slate-700/50 backdrop-blur-sm hover:bg-slate-800 transition duration-300">
+                    <div class="w-14 h-14 bg-indigo-500/20 text-indigo-400 rounded-2xl flex items-center justify-center text-2xl mb-6 shadow-inner"><i class="fas fa-robot"></i></div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Coach de IA Integrado</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Nuestra IA basada en Gemini analiza tus transacciones y te da estrategias de ahorro precisas al instante.</p>
+                </div>
+                <div class="bg-slate-800/50 p-8 rounded-3xl border border-slate-700/50 backdrop-blur-sm hover:bg-slate-800 transition duration-300">
+                    <div class="w-14 h-14 bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center text-2xl mb-6 shadow-inner"><i class="fas fa-wifi"></i></div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Soporte Offline PWA</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Instala la app en tu celular y visualiza tus datos incluso cuando te quedas sin conexión a internet.</p>
+                </div>
+                <div class="bg-slate-800/50 p-8 rounded-3xl border border-slate-700/50 backdrop-blur-sm hover:bg-slate-800 transition duration-300">
+                    <div class="w-14 h-14 bg-purple-500/20 text-purple-400 rounded-2xl flex items-center justify-center text-2xl mb-6 shadow-inner"><i class="fas fa-moon"></i></div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Modo Oscuro Premium</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Interfaz de lujo que se adapta a tus preferencias o al ciclo de luz de tu dispositivo automáticamente.</p>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="text-center py-8 text-slate-500 text-sm font-medium relative z-10 border-t border-slate-800">
+            &copy; 2026 FinanzaIA. Construido para el futuro.
+        </footer>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- APP CONTAINER (DASHBOARD COMPLETO) -->
+    <!-- ========================================== -->
+    <div id="appContainer" class="hidden h-screen overflow-hidden flex bg-gray-50 dark:bg-slate-900 w-full relative">
+        
+        <!-- Header Móvil (Visible solo en Celulares) -->
+        <div class="md:hidden fixed top-0 left-0 right-0 h-20 bg-slate-900 text-white z-40 px-6 flex justify-between items-center shadow-md">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i class="fas fa-brain text-xl"></i>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight">FinanzaIA</h1>
+            </div>
+            <button id="openMenuBtn" class="text-gray-300 hover:text-white p-2 transition-colors">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Overlay Oscuro para Menú Móvil -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-40 hidden md:hidden transition-opacity"></div>
+
+        <!-- Sidebar Navigation (Drawer en Móvil, Fijo en PC) -->
+        <nav id="sidebar" class="fixed md:relative top-0 left-0 h-full w-[280px] md:w-64 bg-slate-900 text-white p-6 flex flex-col justify-between shadow-2xl md:shadow-xl z-50 transition-transform duration-300 transform -translate-x-full md:translate-x-0">
+            <div>
+                <!-- Encabezado del Menú (Modificado para móvil) -->
+                <div class="flex items-center justify-between mb-10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20 md:flex">
+                            <i class="fas fa-brain text-xl"></i>
+                        </div>
+                        <h1 class="text-xl font-bold tracking-tight text-white">FinanzaIA</h1>
+                    </div>
+                    <!-- Botón Cerrar (Solo Móvil) -->
+                    <button id="closeMenuBtn" class="md:hidden text-gray-400 hover:text-white transition-colors">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                
+                <ul class="space-y-2">
+                    <li id="navDashboard" class="nav-item-active flex items-center gap-3 text-gray-400 hover:text-white p-3 rounded-xl transition cursor-pointer font-medium">
+                        <i class="fas fa-home w-5"></i> Dashboard
+                    </li>
+                    <li id="navTransactions" class="flex items-center gap-3 text-gray-400 hover:text-white p-3 rounded-xl transition cursor-pointer font-medium">
+                        <i class="fas fa-exchange-alt w-5"></i> Transacciones
+                    </li>
+                    <li id="navReports" class="flex items-center gap-3 text-gray-400 hover:text-white p-3 rounded-xl transition cursor-pointer font-medium">
+                        <i class="fas fa-chart-pie w-5"></i> Reportes
+                    </li>
+                    <li id="profileBtn" class="flex items-center gap-3 text-gray-400 hover:text-white p-3 rounded-xl transition cursor-pointer font-medium">
+                        <i class="fas fa-user-circle w-5"></i> Mi Perfil
+                    </li>
+                    
+                    <!-- Botón de Modo Oscuro -->
+                    <li id="themeToggleBtn" class="flex items-center gap-3 text-gray-400 hover:text-white p-3 rounded-xl transition cursor-pointer font-medium mt-6 border-t border-slate-800 pt-6">
+                        <i class="fas fa-moon w-5" id="themeIcon"></i> <span id="themeText">Modo Oscuro</span>
+                    </li>
+                    
+                    <!-- Botón de Cerrar Sesión -->
+                    <li id="logoutBtn" class="flex items-center gap-3 text-red-400 hover:text-red-300 hover:bg-red-500/10 p-3 rounded-xl transition cursor-pointer font-medium mt-2">
+                        <i class="fas fa-sign-out-alt w-5"></i> Cerrar Sesión
+                    </li>
+                </ul>
+            </div>
+
+            <div class="mt-10 pt-6 border-t border-slate-800">
+                <div class="flex items-center gap-3">
+                    <img id="userPhoto" src="" alt="Perfil" class="w-10 h-10 rounded-full hidden border-2 border-indigo-500 object-cover">
+                    <div class="w-10 h-10 bg-indigo-500 rounded-full flex items-center justify-center font-bold text-xs" id="userInitial">E</div>
+                    <div class="flex-1 overflow-hidden">
+                        <p class="text-sm font-semibold truncate text-white" id="sidebarName">Estratega</p>
+                        <p class="text-[10px] text-indigo-300 truncate uppercase tracking-widest font-bold" id="sidebarEmail">Cargando...</p>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <!-- Se agregó pt-28 en móvil para dar espacio a la cabecera fija -->
+        <main class="flex-1 p-6 md:p-10 pt-28 md:pt-10 overflow-y-auto h-full relative">
+            
+            <!-- VISTA: DASHBOARD -->
+            <div id="viewDashboard" class="fade-in">
+                <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
+                    <div>
+                        <h2 class="text-4xl font-extrabold text-slate-800 dark:text-white tracking-tight transition-colors">Hola, <span id="displayUserName" class="text-indigo-600 dark:text-indigo-400">Estratega</span></h2>
+                        <p class="text-gray-500 dark:text-gray-400 font-medium mt-1 transition-colors">Tu inteligencia financiera conectada a Gemini.</p>
+                    </div>
+                    <button id="addBtn" class="btn-primary text-white px-8 py-4 rounded-2xl font-extrabold transition-all flex items-center gap-3 transform hover:scale-105 active:scale-95 shadow-indigo-200 dark:shadow-none w-full md:w-auto justify-center md:justify-start">
+                        <i class="fas fa-plus-circle text-lg"></i> Nueva Transacción
+                    </button>
+                </header>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <div class="glass-card p-6 rounded-3xl shadow-sm text-center border-b-4 border-indigo-500 transition-all hover:shadow-md">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Balance Total</p>
+                        <h3 class="text-3xl font-black text-slate-800 dark:text-white transition-colors" id="totalBalance">$0.00</h3>
+                    </div>
+                    <div class="glass-card p-6 rounded-3xl shadow-sm border-l-4 border-green-500 transition-all hover:shadow-md">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Ingresos</p>
+                        <h3 class="text-3xl font-black text-green-600 dark:text-green-400 transition-colors" id="totalIncomeHeader">$0.00</h3>
+                    </div>
+                    <div class="glass-card p-6 rounded-3xl shadow-sm border-l-4 border-red-500 transition-all hover:shadow-md">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Gastos</p>
+                        <h3 class="text-3xl font-black text-red-600 dark:text-red-400 transition-colors" id="totalExpenseHeader">$0.00</h3>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                    <!-- Preview Table -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="flex justify-between items-center px-2">
+                            <h4 class="text-lg font-bold text-slate-800 dark:text-white transition-colors">Actividad Reciente</h4>
+                            <button onclick="showView('transactions')" class="text-indigo-600 dark:text-indigo-400 text-sm font-bold hover:underline transition-colors">Ver todas</button>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-slate-700 transition-colors">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse min-w-[500px]">
+                                    <tbody id="transactionListDashboard"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Insights & Redesigned Charts -->
+                    <div class="space-y-6">
+                        <div class="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-gray-100 dark:border-slate-700 transition-colors">
+                            <h4 class="text-[10px] font-black text-gray-400 dark:text-slate-400 mb-6 uppercase tracking-widest text-center transition-colors">Distribución de Gastos</h4>
+                            
+                            <div class="relative h-48 flex items-center justify-center">
+                                <canvas id="expenseChart"></canvas>
+                                <div id="noChartData" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 dark:text-slate-500 text-xs text-center p-4 bg-white/90 dark:bg-slate-800/90 rounded-full transition-all duration-300">
+                                    <i class="fas fa-chart-pie text-2xl mb-2 opacity-20"></i>
+                                    <p class="font-medium">Registra gastos para generar el análisis.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 pt-6 border-t border-gray-50 dark:border-slate-700 transition-colors">
+                                <div class="flex justify-between text-xs font-bold mb-2">
+                                    <span class="text-emerald-500 dark:text-emerald-400 flex items-center gap-1"><i class="fas fa-arrow-up"></i> Ingresos</span>
+                                    <span class="text-red-500 dark:text-red-400 flex items-center gap-1"><i class="fas fa-arrow-down"></i> Gastos</span>
+                                </div>
+                                <div class="w-full bg-gray-100 dark:bg-slate-700 rounded-full h-3 flex overflow-hidden shadow-inner transition-colors">
+                                    <div id="incomeProgressBar" class="bg-emerald-400 h-full transition-all duration-500" style="width: 50%;"></div>
+                                    <div id="expenseProgressBar" class="bg-red-400 h-full transition-all duration-500" style="width: 50%;"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] text-gray-400 dark:text-slate-400 font-bold uppercase mt-2 transition-colors">
+                                    <span id="incomeProgressText">$0.00</span>
+                                    <span id="expenseProgressText">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-indigo-900 dark:bg-indigo-950 text-white p-6 rounded-3xl shadow-xl relative overflow-hidden group transition-colors">
+                            <div class="absolute -right-10 -top-10 w-32 h-32 bg-indigo-800 dark:bg-indigo-900 rounded-full opacity-50 group-hover:scale-110 transition duration-500"></div>
+                            <h4 class="text-[10px] font-black text-indigo-300 dark:text-indigo-400 mb-4 uppercase tracking-widest flex items-center gap-2 transition-colors">
+                                <i class="fas fa-wand-sparkles"></i> Consultoría Gemini IA
+                            </h4>
+                            <div id="aiAdviceContainer">
+                                <p id="aiAdviceText" class="font-medium text-lg mb-6 leading-relaxed">
+                                    Haz clic para obtener un análisis profundo de tus movimientos...
+                                </p>
+                            </div>
+                            <button id="refreshAI" class="w-full bg-white dark:bg-slate-800 text-indigo-900 dark:text-indigo-400 py-3 rounded-xl font-bold text-xs hover:bg-indigo-50 dark:hover:bg-slate-700 transition shadow-lg flex items-center justify-center gap-2">
+                                <i class="fas fa-sync-alt"></i> Generar Análisis Real
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA: TRANSACCIONES -->
+            <div id="viewTransactions" class="hidden fade-in">
+                <header class="mb-10">
+                    <button onclick="showView('dashboard')" class="text-indigo-600 dark:text-indigo-400 font-bold text-sm mb-2 flex items-center gap-2 hover:gap-3 transition-all"><i class="fas fa-arrow-left"></i> Volver al Dashboard</button>
+                    <h2 class="text-3xl font-bold text-slate-800 dark:text-white tracking-tight transition-colors">Historial de Transacciones</h2>
+                    <p class="text-gray-500 dark:text-gray-400 transition-colors">Administra todos tus registros financieros.</p>
+                </header>
+                <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700 overflow-hidden transition-colors">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[600px]">
+                            <thead class="bg-gray-50 dark:bg-slate-700/50 border-b border-gray-100 dark:border-slate-700 text-[10px] font-black text-gray-400 dark:text-slate-300 uppercase tracking-widest transition-colors">
+                                <tr><th class="p-6">Descripción</th><th class="p-6 text-right">Monto</th><th class="p-6 text-center">Acciones</th></tr>
+                            </thead>
+                            <tbody id="transactionListFull"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA: REPORTES -->
+            <div id="viewReports" class="hidden fade-in">
+                <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
+                    <div>
+                        <button onclick="showView('dashboard')" class="text-indigo-600 dark:text-indigo-400 font-bold text-sm mb-2 flex items-center gap-2 hover:gap-3 transition-all">
+                            <i class="fas fa-arrow-left"></i> Volver al Dashboard
+                        </button>
+                        <h2 class="text-3xl font-bold text-slate-800 dark:text-white tracking-tight transition-colors">Reportes y Análisis</h2>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+                        <!-- Selector de Fechas -->
+                        <div class="relative w-full sm:w-auto">
+                            <select id="dateFilter" class="w-full sm:w-auto appearance-none bg-white dark:bg-slate-800 border-2 border-gray-100 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold py-3 pl-5 pr-10 rounded-2xl hover:border-indigo-300 dark:hover:border-indigo-500 focus:border-indigo-500 outline-none transition-all cursor-pointer shadow-sm">
+                                <option value="thisMonth">Este Mes</option>
+                                <option value="lastMonth">Mes Pasado</option>
+                                <option value="thisYear">Todo el Año</option>
+                                <option value="all" selected>Siempre</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 dark:text-slate-400">
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                        
+                        <button id="exportExcelBtn" class="w-full sm:w-auto btn-success text-white px-6 py-3 rounded-2xl font-bold transition-all flex items-center justify-center gap-2 transform hover:scale-105 active:scale-95">
+                            <i class="fas fa-file-excel"></i> Exportar
+                        </button>
+                    </div>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700 transition-colors">
+                        <p class="text-xs font-black text-gray-400 dark:text-slate-400 uppercase mb-2">Tasa de Ahorro</p>
+                        <h4 id="savingRate" class="text-3xl font-black text-indigo-600 dark:text-indigo-400">0%</h4>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700 transition-colors">
+                        <p class="text-xs font-black text-gray-400 dark:text-slate-400 uppercase mb-2">Gasto Diario</p>
+                        <h4 id="avgDailySpend" class="text-3xl font-black text-slate-800 dark:text-white transition-colors">$0.00</h4>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-slate-700 transition-colors">
+                        <p class="text-xs font-black text-gray-400 dark:text-slate-400 uppercase mb-2">Categoría Top</p>
+                        <h4 id="topCategoryName" class="text-3xl font-black text-orange-500 dark:text-orange-400">-</h4>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                    <div class="bg-white dark:bg-slate-800 p-8 rounded-[2rem] shadow-sm border border-gray-100 dark:border-slate-700 transition-colors"><canvas id="compareBarChart"></canvas></div>
+                    <div class="bg-white dark:bg-slate-800 p-8 rounded-[2rem] shadow-sm border border-gray-100 dark:border-slate-700 transition-colors"><div id="categoryReportList" class="space-y-4"></div></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modales (Z-Index Ajustado a 60 para sobreponerse al menú móvil) -->
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-[2.5rem] w-full max-w-md p-10 shadow-2xl text-center mx-4 scale-in transition-colors">
+            <div class="w-20 h-20 bg-indigo-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-indigo-500/30">
+                <i class="fas fa-brain text-4xl text-white"></i>
+            </div>
+            <h2 class="text-4xl font-black text-slate-900 dark:text-white mb-2 font-['Inter'] transition-colors">Bienvenido</h2>
+            <p class="text-gray-500 dark:text-gray-400 mb-10 font-medium transition-colors">Inicia sesión para proteger tu información.</p>
+
+            <button id="googleLoginBtn" class="w-full mb-4 flex items-center justify-center gap-4 bg-white dark:bg-slate-700 border-2 border-gray-100 dark:border-slate-600 text-slate-700 dark:text-white font-bold py-4 px-6 rounded-2xl hover:border-indigo-200 dark:hover:border-indigo-500 hover:bg-indigo-50/30 dark:hover:bg-slate-600 transition-all shadow-sm">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-6 h-6" alt="Google">
+                Continuar con Google
+            </button>
+
+            <div class="relative flex items-center py-6">
+                <div class="flex-grow border-t border-gray-100 dark:border-slate-700"></div>
+                <span class="flex-shrink-0 mx-4 text-gray-300 dark:text-slate-500 text-xs font-black uppercase tracking-widest">O</span>
+                <div class="flex-grow border-t border-gray-100 dark:border-slate-700"></div>
+            </div>
+
+            <button id="anonLoginBtn" class="w-full text-indigo-600 dark:text-indigo-400 font-bold py-4 px-6 rounded-2xl hover:bg-indigo-50 dark:hover:bg-slate-700 transition-all">Probar como Invitado</button>
+            <div id="loginError" class="hidden mt-6 p-4 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs rounded-2xl text-left font-medium leading-relaxed"></div>
+            
+            <button onclick="document.getElementById('authModal').classList.add('hidden')" class="mt-6 text-sm font-bold text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 transition">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Modal Nueva Transacción -->
+    <div id="modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-[60]">
+        <div class="bg-white dark:bg-slate-800 rounded-[2.5rem] w-full max-w-md p-10 shadow-2xl scale-in transition-colors">
+            <h3 class="text-3xl font-black mb-8 text-center text-slate-800 dark:text-white transition-colors">Nueva Transacción</h3>
+            <form id="txForm" class="space-y-6">
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-gray-400 dark:text-slate-400 uppercase ml-2 tracking-widest">¿En qué consistió?</label>
+                    <input type="text" id="desc" placeholder="Ej: Pago de renta, Café..." class="w-full p-4 bg-gray-50 dark:bg-slate-700 border-2 border-transparent rounded-2xl outline-none form-input text-slate-900 dark:text-white transition-all font-medium" required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-gray-400 dark:text-slate-400 uppercase ml-2 tracking-widest">Monto $</label>
+                        <input type="number" id="amount" step="0.01" placeholder="0.00" class="w-full p-4 bg-gray-50 dark:bg-slate-700 border-2 border-transparent rounded-2xl outline-none form-input text-slate-900 dark:text-white transition-all font-bold" required>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-gray-400 dark:text-slate-400 uppercase ml-2 tracking-widest">Tipo</label>
+                        <select id="type" class="w-full p-4 bg-gray-50 dark:bg-slate-700 border-2 border-transparent rounded-2xl outline-none form-input text-slate-900 dark:text-white transition-all font-bold cursor-pointer">
+                            <option value="expense">📉 Gasto</option>
+                            <option value="income">📈 Ingreso</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-gray-400 dark:text-slate-400 uppercase ml-2 tracking-widest">Categoría</label>
+                    <select id="category" class="w-full p-4 bg-gray-50 dark:bg-slate-700 border-2 border-transparent rounded-2xl outline-none form-input text-slate-900 dark:text-white transition-all font-medium cursor-pointer">
+                        <option value="Alimentos">🍔 Alimentos & Súper</option>
+                        <option value="Transporte">🚗 Transporte y Gasolina</option>
+                        <option value="Servicios">💡 Servicios & Facturas</option>
+                        <option value="Ocio">🍿 Ocio & Diversión</option>
+                        <option value="Otros">📦 Otros Gastos</option>
+                        <option value="Ingresos">💰 Salario / Ingreso</option>
+                    </select>
+                </div>
+                <div class="flex gap-4 mt-10">
+                    <button type="button" onclick="closeModal('modal')" class="flex-1 py-4 text-gray-400 dark:text-slate-500 font-bold hover:text-slate-600 dark:hover:text-slate-300 transition">Cerrar</button>
+                    <button type="submit" class="flex-2 bg-indigo-600 text-white font-bold py-4 px-10 rounded-[1.25rem] hover:bg-indigo-700 shadow-xl shadow-indigo-200 dark:shadow-none transition transform active:scale-95">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Editar -->
+    <div id="editModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-[60]">
+        <div class="bg-white dark:bg-slate-800 rounded-[2.5rem] w-full max-w-md p-10 shadow-2xl border-t-8 border-indigo-500 transition-colors">
+            <h3 class="text-3xl font-black mb-2 text-center text-slate-800 dark:text-white transition-colors">Editar Registro</h3>
+            <p class="text-center text-gray-400 dark:text-slate-400 text-xs mb-8">Corrige los detalles de tu movimiento.</p>
+            <form id="editTxForm" class="space-y-6">
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-gray-400 dark:text-slate-400 uppercase ml-2 tracking-widest">Descripción</label>
+                    <input type="text" id="editDesc" class="w-full p-4 bg-gray-50 dark:bg-slate-700 border-2 border-transparent rounded-2xl outline-none form-input text-slate-900 dark:text-white font-medium" required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-gray-400 dark:text-slate-400 uppercase ml-2 tracking-widest">Monto $</label>
+                        <input type="number" id="editAmount" step="0.01" class="w-full p-4 bg-gray-50 dark:bg-slate-700 border-2 border-transparent rounded-2xl outline-none form-input text-slate-900 dark:text-white font-bold" required>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-gray-400 dark:text-slate-400 uppercase ml-2 tracking-widest">Tipo</label>
+                        <select id="editType" class="w-full p-4 bg-gray-50 dark:bg-slate-700 border-2 border-transparent rounded-2xl outline-none form-input text-slate-900 dark:text-white font-bold">
+                            <option value="expense">📉 Gasto</option>
+                            <option value="income">📈 Ingreso</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-gray-400 dark:text-slate-400 uppercase ml-2 tracking-widest">Categoría</label>
+                    <select id="editCategory" class="w-full p-4 bg-gray-50 dark:bg-slate-700 border-2 border-transparent rounded-2xl outline-none form-input text-slate-900 dark:text-white font-medium">
+                        <option value="Alimentos">🍔 Alimentos & Súper</option>
+                        <option value="Transporte">🚗 Transporte y Gasolina</option>
+                        <option value="Servicios">💡 Servicios & Facturas</option>
+                        <option value="Ocio">🍿 Ocio & Diversión</option>
+                        <option value="Otros">📦 Otros Gastos</option>
+                        <option value="Ingresos">💰 Salario / Ingreso</option>
+                    </select>
+                </div>
+                <div class="flex gap-4 mt-10">
+                    <button type="button" onclick="closeModal('editModal')" class="flex-1 py-4 text-gray-400 dark:text-slate-500 font-bold hover:text-slate-600 dark:hover:text-slate-300 transition">Cancelar</button>
+                    <button type="submit" class="flex-2 bg-indigo-600 text-white font-bold py-4 px-10 rounded-[1.25rem] hover:bg-indigo-700 shadow-xl transition transform active:scale-95">Actualizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Perfil -->
+    <div id="profileModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-[60]">
+        <div class="bg-white dark:bg-slate-800 rounded-[2rem] w-full max-w-md p-10 shadow-2xl text-center transition-colors">
+            <h3 class="text-3xl font-black mb-8 text-slate-800 dark:text-white transition-colors">Mi Perfil</h3>
+            <form id="profileForm" class="space-y-6">
+                <div class="space-y-2 text-left">
+                    <label class="text-[10px] font-black text-gray-400 dark:text-slate-400 uppercase ml-2 tracking-widest">Tu Nombre Público</label>
+                    <input type="text" id="nameInput" placeholder="¿Cómo te llamas?" class="w-full p-4 bg-gray-50 dark:bg-slate-700 border-2 border-transparent rounded-2xl outline-none focus:border-indigo-500 text-slate-900 dark:text-white transition-all font-bold text-center" required>
+                </div>
+                <div class="flex gap-4 pt-4">
+                    <button type="button" onclick="closeModal('profileModal')" class="flex-1 py-4 text-gray-400 dark:text-slate-500 font-bold hover:text-slate-600 dark:hover:text-slate-300 transition">Volver</button>
+                    <button type="submit" class="flex-2 bg-indigo-600 text-white font-bold py-4 px-8 rounded-2xl hover:bg-indigo-700 shadow-xl transition">Actualizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Borrar -->
+    <div id="deleteModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden flex items-center justify-center p-4 z-[60] text-center">
+        <div class="bg-white dark:bg-slate-800 rounded-[2.5rem] w-full max-w-sm p-10 shadow-2xl border-b-8 border-red-500 transition-colors">
+            <div class="w-20 h-20 bg-red-50 dark:bg-red-900/30 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl shadow-inner">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h3 class="text-2xl font-black mb-3 text-slate-800 dark:text-white transition-colors">¿Borrar registro?</h3>
+            <p class="text-gray-400 dark:text-slate-400 mb-10 text-sm font-medium transition-colors">Esta acción no se puede deshacer.</p>
+            <div class="flex gap-4">
+                <button onclick="closeModal('deleteModal')" class="flex-1 py-4 text-gray-400 dark:text-slate-500 font-bold hover:bg-gray-50 dark:hover:bg-slate-700 rounded-2xl transition">No, cancelar</button>
+                <button id="confirmDeleteBtn" class="flex-1 py-4 bg-red-600 text-white font-bold rounded-2xl hover:bg-red-700 shadow-xl transform active:scale-95 transition">Sí, borrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, setDoc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // VARIABLES GLOBALES
+        // ==========================================
+        let userId = null;
+        let transactions = [];
+        let txToEdit = null;
+        let txToDelete = null;
+        let myChart = null;
+        let barChart = null;
+
+        // ==========================================
+        // LÓGICA DE MENÚ MÓVIL (Drawer)
+        // ==========================================
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const openMenuBtn = document.getElementById('openMenuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+        function openMobileMenu() {
+            sidebar.classList.remove('-translate-x-full');
+            sidebarOverlay.classList.remove('hidden');
+        }
+
+        function closeMobileMenu() {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        }
+
+        if(openMenuBtn) openMenuBtn.onclick = openMobileMenu;
+        if(closeMenuBtn) closeMenuBtn.onclick = closeMobileMenu;
+        if(sidebarOverlay) sidebarOverlay.onclick = closeMobileMenu;
+
+        // ==========================================
+        // 1. PWA & OFFLINE SERVICE WORKER
+        // ==========================================
+        // Nota: En Netlify, debes crear un archivo sw.js físico.
+        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+            window.addEventListener('load', () => {
+                // Descomenta la siguiente línea una vez subido a Netlify con tu sw.js y manifest.json listos.
+                // navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW no registrado aún.'));
+            });
+        }
+
+        // ==========================================
+        // 2. MODO OSCURO (Dark Mode Logic)
+        // ==========================================
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        const htmlEl = document.documentElement;
+
+        function updateThemeUI(isDark) {
+            if(isDark) {
+                htmlEl.classList.add('dark');
+                themeIcon.className = 'fas fa-sun w-5 text-amber-400';
+                themeText.innerText = 'Modo Claro';
+            } else {
+                htmlEl.classList.remove('dark');
+                themeIcon.className = 'fas fa-moon w-5 text-gray-400';
+                themeText.innerText = 'Modo Oscuro';
+            }
+            if(typeof myChart !== 'undefined' && myChart) myChart.update();
+            if(typeof barChart !== 'undefined' && barChart) barChart.update();
+        }
+
+        const savedTheme = localStorage.getItem('theme');
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const initialDark = savedTheme === 'dark' || (!savedTheme && systemDark);
+        updateThemeUI(initialDark);
+
+        themeToggleBtn.onclick = () => {
+            const isCurrentlyDark = htmlEl.classList.contains('dark');
+            localStorage.setItem('theme', isCurrentlyDark ? 'light' : 'dark');
+            updateThemeUI(!isCurrentlyDark);
+            closeMobileMenu(); // Cierra el menú en móvil tras cambiar el tema
+        };
+
+        // ==========================================
+        // 3. LÓGICA PRINCIPAL DE LA APP Y FIREBASE
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDqdVUupOuNvKsI5p-oKAqauKbvNz0v-0A",
+            authDomain: "finanzaia-8775e.firebaseapp.com",
+            projectId: "finanzaia-8775e",
+            storageBucket: "finanzaia-8775e.firebasestorage.app",
+            messagingSenderId: "875683952408",
+            appId: "1:875683952408:web:c2c39a9dcb03e33ca3506d"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = 'finanza-ia-app';
+        
+        const MI_GEMINI_API_KEY = "AIzaSyBYRSVPSM9ahmPsSL2kPQtO99T_gSGRQTs"; 
+
+        const aiAdviceText = document.getElementById('aiAdviceText');
+        const refreshAI = document.getElementById('refreshAI');
+
+        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+        async function fetchGeminiAdvice() {
+            if (transactions.length === 0) return;
+            
+            // Detección automática del entorno
+            const isPreview = window.location.hostname.includes('usercontent.goog') || window.location.hostname === '';
+            const activeApiKey = isPreview ? "" : MI_GEMINI_API_KEY;
+
+            if (!isPreview && !activeApiKey) {
+                aiAdviceText.innerHTML = "⚠️ <b>Falta la API Key:</b> Añade tu clave de Gemini en el código.";
+                return;
+            }
+
+            refreshAI.disabled = true;
+            refreshAI.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Consultando...';
+            aiAdviceText.classList.add('pulse');
+            aiAdviceText.innerText = "Gemini está analizando tus finanzas...";
+            
+            const summary = transactions.map(t => `${t.type === 'expense' ? 'Gasto' : 'Ingreso'}: ${t.desc} ($${t.amount}) en ${t.category}`).join(', ');
+            const prompt = `Actúa como un experto asesor financiero. Analiza este resumen: ${summary}. Da un consejo corto (máximo 2 frases) directo y motivador para ahorrar. Texto plano.`;
+            
+            try {
+                let modelName = isPreview ? "gemini-2.5-flash-preview-09-2025" : "gemini-1.5-flash";
+                
+                const makeRequest = async (model) => {
+                    return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeApiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    });
+                };
+
+                let response = await makeRequest(modelName);
+                let data = await response.json();
+
+                // SISTEMA INTELIGENTE: Si el modelo no existe, auto-descubrimos el correcto para tu API Key
+                if (data.error && data.error.message.includes('not found') && !isPreview) {
+                    console.log("Buscando modelos compatibles con tu API Key...");
+                    const modelsRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${activeApiKey}`);
+                    const modelsData = await modelsRes.json();
+                    
+                    if (modelsData.models) {
+                        // Buscar el primer modelo Gemini que soporte generar contenido
+                        const validModel = modelsData.models.find(m => 
+                            m.supportedGenerationMethods && 
+                            m.supportedGenerationMethods.includes('generateContent') && 
+                            m.name.includes('gemini')
+                        );
+                        
+                        if (validModel) {
+                            modelName = validModel.name.replace('models/', '');
+                            console.log("Reintentando con el modelo:", modelName);
+                            response = await makeRequest(modelName);
+                            data = await response.json();
+                        }
+                    }
+                }
+
+                if (data.error) {
+                    console.error("Error detallado de Gemini:", data.error);
+                    aiAdviceText.classList.remove('pulse');
+                    aiAdviceText.innerHTML = `<span class="text-red-400 font-bold text-sm"><i class="fas fa-exclamation-triangle"></i> Fallo de API: ${data.error.message || "Error desconocido"}</span>`;
+                    return;
+                }
+                
+                const advice = data.candidates?.[0]?.content?.parts?.[0]?.text || "No pude analizar tus datos ahora.";
+                aiAdviceText.classList.remove('pulse');
+                aiAdviceText.innerText = `"${advice.trim()}"`;
+            } catch (error) { 
+                console.error(error);
+                aiAdviceText.classList.remove('pulse');
+                aiAdviceText.innerText = "Error de red al conectar con la IA."; 
+            }
+            finally { refreshAI.disabled = false; refreshAI.innerHTML = '<i class="fas fa-sync-alt"></i> Nuevo Análisis IA'; }
+        }
+        if(refreshAI) refreshAI.onclick = fetchGeminiAdvice;
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                userId = user.uid;
+                document.getElementById('landingPage').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+                document.getElementById('authModal').classList.add('hidden');
+                
+                document.getElementById('sidebarEmail').innerText = user.email || "SESIÓN DE INVITADO";
+                if(user.photoURL) {
+                    const img = document.getElementById('userPhoto');
+                    img.src = user.photoURL; img.classList.remove('hidden');
+                    document.getElementById('userInitial').classList.add('hidden');
+                }
+                onSnapshot(collection(db, 'artifacts', appId, 'users', userId, 'transactions'), (s) => {
+                    transactions = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => b.timestamp - a.timestamp);
+                    renderUI();
+                });
+                loadProfile();
+            } else { 
+                document.getElementById('landingPage').classList.remove('hidden');
+                document.getElementById('appContainer').classList.add('hidden');
+                document.getElementById('authModal').classList.add('hidden');
+                
+                // Asegurar que todos los modales se cierren al salir
+                document.getElementById('profileModal').classList.add('hidden');
+                document.getElementById('modal').classList.add('hidden');
+                document.getElementById('editModal').classList.add('hidden');
+                document.getElementById('deleteModal').classList.add('hidden');
+                
+                userId = null;
+            }
+        });
+
+        const categoryStyles = {
+            'Alimentos': { color: '#3b82f6', bg: 'bg-blue-50 dark:bg-blue-900/30', text: 'text-blue-700 dark:text-blue-400', icon: 'fa-shopping-cart' },
+            'Transporte': { color: '#f97316', bg: 'bg-orange-50 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-400', icon: 'fa-car' },
+            'Servicios': { color: '#14b8a6', bg: 'bg-teal-50 dark:bg-teal-900/30', text: 'text-teal-700 dark:text-teal-400', icon: 'fa-bolt' },
+            'Ocio': { color: '#a855f7', bg: 'bg-purple-50 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-400', icon: 'fa-gamepad' },
+            'Otros': { color: '#64748b', bg: 'bg-gray-100 dark:bg-slate-700', text: 'text-gray-700 dark:text-slate-300', icon: 'fa-tag' },
+            'Ingresos': { color: '#10b981', bg: 'bg-emerald-50 dark:bg-emerald-900/30', text: 'text-emerald-700 dark:text-emerald-400', icon: 'fa-briefcase' }
+        };
+
+        function renderUI() {
+            const listDash = document.getElementById('transactionListDashboard');
+            const listFull = document.getElementById('transactionListFull');
+            const repList = document.getElementById('categoryReportList');
+            if(listDash) listDash.innerHTML = ''; 
+            if(listFull) listFull.innerHTML = ''; 
+            if(repList) repList.innerHTML = '';
+            
+            let inc = 0, exp = 0; let cats = {};
+
+            if (transactions.length === 0) {
+                const empty = '<tr><td colspan="4" class="p-8 text-center text-gray-400 dark:text-slate-500 italic font-medium">Sin movimientos todavía.</td></tr>';
+                if(listDash) listDash.innerHTML = empty; 
+                if(listFull) listFull.innerHTML = empty;
+            }
+
+            transactions.forEach((tx, i) => {
+                const isExp = tx.type === 'expense';
+                const style = categoryStyles[tx.category] || categoryStyles['Otros'];
+                if(isExp) { exp += tx.amount; cats[tx.category] = (cats[tx.category] || 0) + tx.amount; } else inc += tx.amount;
+                const row = `<tr class="border-b border-gray-50 dark:border-slate-700/50 group hover:bg-slate-50/50 dark:hover:bg-slate-700/50 transition duration-300">
+                    <td class="p-6 flex items-center gap-4 font-bold text-slate-700 dark:text-slate-200">
+                        <div class="w-10 h-10 ${style.bg} ${style.text} rounded-2xl flex items-center justify-center shadow-sm"><i class="fas ${style.icon}"></i></div> 
+                        <div class="flex flex-col"><span class="truncate max-w-[150px] font-['Inter']">${tx.desc}</span></div>
+                    </td>
+                    <td class="p-6 hidden md:table-cell"><span class="px-3 py-1.5 ${style.bg} ${style.text} rounded-xl text-[10px] font-black uppercase tracking-tighter">${tx.category}</span></td>
+                    <td class="p-6 text-right font-black ${isExp ? 'text-red-500 dark:text-red-400' : 'text-emerald-500 dark:text-emerald-400'} text-lg">${isExp ? '-' : '+'}$${tx.amount.toFixed(2)}</td>
+                    <td class="p-6 text-center">
+                        <div class="flex items-center justify-center gap-3">
+                            <button onclick="promptEdit('${tx.id}')" class="w-8 h-8 flex items-center justify-center bg-gray-50 dark:bg-slate-700 text-gray-400 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl transition"><i class="fas fa-pencil-alt text-xs"></i></button>
+                            <button onclick="promptDelete('${tx.id}')" class="w-8 h-8 flex items-center justify-center bg-gray-50 dark:bg-slate-700 text-gray-400 dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400 rounded-xl transition"><i class="fas fa-trash text-xs"></i></button>
+                        </div>
+                    </td></tr>`;
+                if(i < 5 && listDash) listDash.insertAdjacentHTML('beforeend', row);
+                if(listFull) listFull.insertAdjacentHTML('beforeend', row);
+            });
+
+            if(document.getElementById('totalBalance')) document.getElementById('totalBalance').innerText = `$${(inc - exp).toFixed(2)}`;
+            if(document.getElementById('totalIncomeHeader')) document.getElementById('totalIncomeHeader').innerText = `$${inc.toFixed(2)}`;
+            if(document.getElementById('totalExpenseHeader')) document.getElementById('totalExpenseHeader').innerText = `$${exp.toFixed(2)}`;
+
+            const filterVal = document.getElementById('dateFilter') ? document.getElementById('dateFilter').value : 'all';
+            let repInc = 0, repExp = 0; let repCats = {};
+            const now = new Date(); const currM = now.getMonth(); const currY = now.getFullYear();
+
+            transactions.forEach(tx => {
+                const d = new Date(tx.timestamp);
+                let isMatch = false;
+                if (filterVal === 'all') isMatch = true;
+                else if (filterVal === 'thisMonth') isMatch = (d.getMonth() === currM && d.getFullYear() === currY);
+                else if (filterVal === 'lastMonth') {
+                    let lm = currM - 1, ly = currY;
+                    if (lm < 0) { lm = 11; ly--; }
+                    isMatch = (d.getMonth() === lm && d.getFullYear() === ly);
+                }
+                else if (filterVal === 'thisYear') isMatch = (d.getFullYear() === currY);
+                
+                if (isMatch) {
+                    if (tx.type === 'expense') { repExp += tx.amount; repCats[tx.category] = (repCats[tx.category] || 0) + tx.amount; }
+                    else { repInc += tx.amount; }
+                }
+            });
+
+            if(document.getElementById('viewReports') && !document.getElementById('viewReports').classList.contains('hidden') || true) { 
+                const sRate = repInc > 0 ? (((repInc - repExp) / repInc) * 100).toFixed(1) : 0;
+                if(document.getElementById('savingRate')) document.getElementById('savingRate').innerText = `${Math.max(0, sRate)}%`;
+                
+                let daysDivisor = 30;
+                if (filterVal === 'thisMonth') daysDivisor = now.getDate() || 1;
+                else if (filterVal === 'lastMonth') {
+                    let prevM = new Date(currY, currM, 0); 
+                    daysDivisor = prevM.getDate();
+                }
+                else if (filterVal === 'thisYear') {
+                    const startOfYear = new Date(currY, 0, 1);
+                    daysDivisor = Math.ceil((now - startOfYear) / (1000 * 60 * 60 * 24)) || 1;
+                }
+                else if (filterVal === 'all' && transactions.length > 0) {
+                    const firstTx = transactions[transactions.length - 1].timestamp;
+                    daysDivisor = Math.ceil((now - firstTx) / (1000 * 60 * 60 * 24)) || 1;
+                }
+                if (daysDivisor < 1) daysDivisor = 1;
+
+                if(document.getElementById('avgDailySpend')) document.getElementById('avgDailySpend').innerText = `$${(repExp / daysDivisor).toFixed(2)}`;
+                
+                let topCat = "-"; let topA = 0;
+                if (repList) {
+                    repList.innerHTML = '';
+                    for(let c in repCats) { 
+                        if(repCats[c] > topA) { topA = repCats[c]; topCat = c; } 
+                        const perc = ((repCats[c] / repExp) * 100).toFixed(0);
+                        const style = categoryStyles[c] || categoryStyles['Otros'];
+                        repList.insertAdjacentHTML('beforeend', `<div class="flex justify-between items-center p-4 bg-gray-50 dark:bg-slate-700/50 rounded-2xl"><div class="flex items-center gap-3"><div class="w-8 h-8 ${style.bg} ${style.text} rounded-lg flex items-center justify-center text-xs"><i class="fas ${style.icon}"></i></div><span class="font-bold text-slate-700 dark:text-slate-200">${c}</span></div><div class="text-right"><p class="font-black text-slate-800 dark:text-white">$${repCats[c].toFixed(2)}</p><p class="text-[10px] text-gray-400 dark:text-slate-400 font-bold uppercase">${perc}%</p></div></div>`);
+                    }
+                    if(Object.keys(repCats).length === 0) repList.innerHTML = `<div class="p-8 text-center text-gray-400 dark:text-slate-500 font-medium italic">No hay registros en este periodo.</div>`;
+                }
+                if(document.getElementById('topCategoryName')) document.getElementById('topCategoryName').innerText = topCat;
+            }
+            updateCharts(inc, exp, cats, repInc, repExp);
+        }
+
+        const centerBalancePlugin = {
+            id: 'centerBalance',
+            afterDraw: (chart) => {
+                const { ctx, chartArea: { left, right, top, bottom, width, height } } = chart;
+                if (chart.config.type !== 'doughnut' || chart.id === 'compareBarChart') return;
+                
+                const totalExp = chart.config.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                const isDark = document.documentElement.classList.contains('dark');
+                
+                ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.font = 'bold 10px Inter'; ctx.fillStyle = isDark ? '#94a3b8' : '#94a3b8';
+                ctx.fillText('TOTAL GASTOS', left + width / 2, top + height / 2 - 12);
+                ctx.font = '800 20px Inter'; ctx.fillStyle = isDark ? '#ffffff' : '#1e293b';
+                ctx.fillText(`$${totalExp.toFixed(0)}`, left + width / 2, top + height / 2 + 10);
+                ctx.restore();
+            }
+        };
+
+        function updateCharts(inc, exp, cats, repInc, repExp) {
+            const ctxD = document.getElementById('expenseChart');
+            const noData = document.getElementById('noChartData');
+            
+            const incBar = document.getElementById('incomeProgressBar');
+            const expBar = document.getElementById('expenseProgressBar');
+            const incText = document.getElementById('incomeProgressText');
+            const expText = document.getElementById('expenseProgressText');
+            
+            if (incBar && expBar) {
+                const total = inc + exp;
+                if (total === 0) {
+                    incBar.style.width = '0%'; expBar.style.width = '0%';
+                } else {
+                    incBar.style.width = `${(inc / total) * 100}%`;
+                    expBar.style.width = `${(exp / total) * 100}%`;
+                }
+                incText.innerText = `$${inc.toFixed(2)}`;
+                expText.innerText = `$${exp.toFixed(2)}`;
+            }
+
+            if (ctxD && noData) {
+                if (Object.keys(cats).length === 0) { 
+                    noData.classList.remove('hidden'); 
+                    if (myChart) myChart.destroy(); 
+                } else {
+                    noData.classList.add('hidden');
+                    if (myChart) myChart.destroy();
+                    myChart = new Chart(ctxD.getContext('2d'), { 
+                        type: 'doughnut', 
+                        data: { labels: Object.keys(cats), datasets: [{ label: 'Categorías', data: Object.values(cats), backgroundColor: Object.keys(cats).map(c => categoryStyles[c]?.color || '#cbd5e1'), borderWidth: 0, borderRadius: 8, spacing: 4 }] }, 
+                        options: { cutout: '75%', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { cornerRadius: 10 } } },
+                        plugins: [centerBalancePlugin]
+                    });
+                }
+            }
+
+            const ctxB = document.getElementById('compareBarChart');
+            if (ctxB) {
+                if (barChart) barChart.destroy();
+                barChart = new Chart(ctxB.getContext('2d'), { type: 'bar', data: { labels: ['Ingresos', 'Gastos'], datasets: [{ data: [repInc, repExp], backgroundColor: ['#10b981', '#f43f5e'], borderRadius: 12 }] }, options: { plugins: { legend: { display: false } } } });
+            }
+        }
+
+        window.promptEdit = (id) => { const tx = transactions.find(t => t.id === id); if (!tx) return; txToEdit = id; document.getElementById('editDesc').value = tx.desc; document.getElementById('editAmount').value = tx.amount; document.getElementById('editType').value = tx.type; document.getElementById('editCategory').value = tx.category; document.getElementById('editModal').classList.remove('hidden'); };
+        window.promptDelete = (id) => { txToDelete = id; document.getElementById('deleteModal').classList.remove('hidden'); };
+        document.getElementById('confirmDeleteBtn').onclick = async () => { await deleteDoc(doc(db, 'artifacts', appId, 'users', userId, 'transactions', txToDelete)); closeModal('deleteModal'); };
+        document.getElementById('editTxForm').onsubmit = async (e) => { e.preventDefault(); await updateDoc(doc(db, 'artifacts', appId, 'users', userId, 'transactions', txToEdit), { desc: document.getElementById('editDesc').value, amount: parseFloat(document.getElementById('editAmount').value), type: document.getElementById('editType').value, category: document.getElementById('editCategory').value }); closeModal('editModal'); };
+        function loadProfile() { onSnapshot(doc(db, 'artifacts', appId, 'users', userId, 'user_settings', 'profile'), (s) => { if (s.exists()) { document.getElementById('sidebarName').innerText = s.data().name; document.getElementById('displayUserName').innerText = s.data().name; document.getElementById('userInitial').innerText = s.data().name[0].toUpperCase(); } }); }
+        
+        document.getElementById('addBtn').onclick = () => document.getElementById('modal').classList.remove('hidden');
+        document.getElementById('profileBtn').onclick = () => {
+            closeMobileMenu(); // Cierra el menú móvil al abrir el perfil
+            document.getElementById('profileModal').classList.remove('hidden');
+        };
+        
+        document.getElementById('logoutBtn').onclick = () => {
+            closeMobileMenu();
+            signOut(auth);
+        };
+        
+        document.getElementById('googleLoginBtn').onclick = async () => {
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+            } catch (error) {
+                console.error("Error en login con Google:", error);
+                const errorEl = document.getElementById('loginError');
+                errorEl.classList.remove('hidden'); 
+                if (error.code === 'auth/unauthorized-domain') {
+                    errorEl.innerHTML = "<b>Dominio no autorizado:</b> Para usar Google en Netlify, debes configurar tu propio proyecto de Firebase y autorizar este dominio. Por ahora, usa <b>Probar como Invitado</b>.";
+                } else {
+                    errorEl.innerHTML = "<b>Aviso:</b> El inicio de sesión falló. Por favor, usa <b>Probar como Invitado</b> para acceder al sistema.";
+                }
+            }
+        };
+        
+        document.getElementById('anonLoginBtn').onclick = () => signInAnonymously(auth);
+        document.getElementById('txForm').onsubmit = async (e) => { e.preventDefault(); const tx = { desc: document.getElementById('desc').value, amount: parseFloat(document.getElementById('amount').value), type: document.getElementById('type').value, category: document.getElementById('category').value, timestamp: Date.now() }; await addDoc(collection(db, 'artifacts', appId, 'users', userId, 'transactions'), tx); e.target.reset(); closeModal('modal'); };
+        document.getElementById('profileForm').onsubmit = async (e) => { e.preventDefault(); await setDoc(doc(db, 'artifacts', appId, 'users', userId, 'user_settings', 'profile'), { name: document.getElementById('nameInput').value }, { merge: true }); closeModal('profileModal'); };
+        
+        document.getElementById('navDashboard').onclick = () => showView('dashboard');
+        document.getElementById('navTransactions').onclick = () => showView('transactions');
+        document.getElementById('navReports').onclick = () => showView('reports');
+        window.showView = (name) => { 
+            closeMobileMenu(); // Cierra el menú automáticamente al navegar en el celular
+            ['viewDashboard', 'viewTransactions', 'viewReports'].forEach(v => document.getElementById(v).classList.add('hidden')); 
+            ['navDashboard', 'navTransactions', 'navReports'].forEach(n => document.getElementById(n)?.classList.remove('nav-item-active')); 
+            document.getElementById(`view${name.charAt(0).toUpperCase() + name.slice(1)}`).classList.remove('hidden'); 
+            document.getElementById(`nav${name.charAt(0).toUpperCase() + name.slice(1)}`)?.classList.add('nav-item-active'); 
+        };
+        
+        if (document.getElementById('exportExcelBtn')) {
+            document.getElementById('exportExcelBtn').onclick = () => { 
+                const filterVal = document.getElementById('dateFilter') ? document.getElementById('dateFilter').value : 'all';
+                const now = new Date(); const currM = now.getMonth(); const currY = now.getFullYear();
+                
+                const filteredTx = transactions.filter(tx => {
+                    if (filterVal === 'all') return true;
+                    const d = new Date(tx.timestamp);
+                    if (filterVal === 'thisMonth') return d.getMonth() === currM && d.getFullYear() === currY;
+                    if (filterVal === 'lastMonth') {
+                        let lm = currM - 1, ly = currY;
+                        if (lm < 0) { lm = 11; ly--; }
+                        return d.getMonth() === lm && d.getFullYear() === ly;
+                    }
+                    if (filterVal === 'thisYear') return d.getFullYear() === currY;
+                    return true;
+                });
+
+                if (filteredTx.length === 0) return;
+
+                let csv = "\uFEFFFecha;Descripción;Categoría;Tipo;Monto\n"; 
+                filteredTx.forEach(t => csv += `${new Date(t.timestamp).toLocaleDateString()};${t.desc.replace(/;/g,"")};${t.category};${t.type === 'expense' ? 'Gasto' : 'Ingreso'};${t.amount}\n`); 
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }); 
+                const link = document.createElement("a"); 
+                link.setAttribute("href", URL.createObjectURL(blob)); 
+                link.setAttribute("download", `FinanzaIA_Reporte_${filterVal}.csv`); 
+                document.body.appendChild(link); link.click(); document.body.removeChild(link); 
+            };
+        }
+
+        if (document.getElementById('dateFilter')) {
+            document.getElementById('dateFilter').addEventListener('change', renderUI);
+        }
+
+    </script>
+</body>
+</html>
